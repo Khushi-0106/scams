@@ -1,0 +1,18 @@
+{
+  "name": "TRUSTBREAK AI — Personal Scam Safety Assistant",
+  "short_name": "TRUSTBREAK AI",
+  "description": "Detect the Hook. Break the Pressure. Stop the Scam. Simple personal safety assistant to check suspicious messages, calls, and screenshots.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
