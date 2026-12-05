@@ -21,8 +21,25 @@ interface FamilyAlertBoxProps {
   urgent?: boolean;
 }
 
-function normalizePhoneDigits(phone: string): string {
-  return phone.replace(/[^\d]/g, '');
+function normalizePhoneForWhatsApp(phone: string): string {
+  const trimmed = phone.trim();
+  let digits = trimmed.replace(/[^\d]/g, '').replace(/^0+/, '');
+  if (digits.length === 10) {
+    digits = `91${digits}`;
+  }
+  return digits;
+}
+
+function normalizePhoneForCallSms(phone: string): string {
+  const trimmed = phone.trim();
+  if (trimmed.startsWith('+')) {
+    return `+${trimmed.slice(1).replace(/[^\d]/g, '')}`;
+  }
+  const digits = trimmed.replace(/[^\d]/g, '');
+  if (digits.length === 10) {
+    return `+91${digits}`;
+  }
+  return digits;
 }
 
 export function FamilyAlertBox({ result, urgent = false }: FamilyAlertBoxProps) {
@@ -36,12 +53,13 @@ export function FamilyAlertBox({ result, urgent = false }: FamilyAlertBoxProps) 
     ? `SAFETY ALERT (TRUSTBREAK AI): I just checked a suspicious ${result.channel} message flagged as ${result.overallAssessment.riskLevel}. ${result.overallAssessment.headline}. They are asking for: ${result.interventionEngine.dangerousRequestedAction}. Please call me before I do anything.`
     : 'SAFETY ALERT (TRUSTBREAK AI): Someone is pressuring me on a call or message to send money or share personal details. Please call me right now before I do anything.';
 
-  const digits = contact?.phone ? normalizePhoneDigits(contact.phone) : '';
-  const whatsappUrl = digits
-    ? `https://wa.me/${digits}?text=${encodeURIComponent(alertMessage)}`
+  const waDigits = contact?.phone ? normalizePhoneForWhatsApp(contact.phone) : '';
+  const telNumber = contact?.phone ? normalizePhoneForCallSms(contact.phone) : '';
+  const whatsappUrl = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(alertMessage)}`
     : `https://wa.me/?text=${encodeURIComponent(alertMessage)}`;
-  const smsUrl = digits
-    ? `sms:${digits}?body=${encodeURIComponent(alertMessage)}`
+  const smsUrl = telNumber
+    ? `sms:${telNumber}?body=${encodeURIComponent(alertMessage)}`
     : `sms:?body=${encodeURIComponent(alertMessage)}`;
 
   const handleSaveContact = (e: FormEvent) => {
@@ -193,9 +211,9 @@ export function FamilyAlertBox({ result, urgent = false }: FamilyAlertBoxProps) 
           <span>Send SMS Alert</span>
         </a>
 
-        {digits && (
+        {telNumber && (
           <a
-            href={`tel:${digits}`}
+            href={`tel:${telNumber}`}
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#B42332]/35 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#B42332] hover:bg-[#FCEBEC]"
           >
             <PhoneCall className="h-4 w-4 stroke-[1.75]" />
