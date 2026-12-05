@@ -132,3 +132,22 @@ test('I: Ambiguous short message with insufficient evidence -> INCONCLUSIVE', ()
   assert.equal(result.overallAssessment.isInconclusive, true);
   assert.equal(result.manipulationFingerprint.length, 0);
 });
+
+test('Mum/Dad temporary number + dropped phone + urgent transfer -> HIGH RISK', () => {
+  const result = analyzeWithRuleEngine(
+    "Hey Mum/Dad, it's me. I dropped my phone in water and I'm texting from a temporary number. Can you transfer ₹15,000 to this account for an urgent bill? I'll explain later.",
+    'whatsapp',
+    'test-mum-dad'
+  );
+
+  assert.ok(
+    result.overallAssessment.riskLevel === 'HIGH RISK' ||
+      result.overallAssessment.riskLevel === 'CRITICAL ACTION RISK'
+  );
+  assert.ok(
+    result.manipulationFingerprint.some((f) => f.tactic.includes('Family Emergency'))
+  );
+  assert.ok(
+    result.manipulationFingerprint.some((f) => f.tactic.includes('Financial Pressure'))
+  );
+});

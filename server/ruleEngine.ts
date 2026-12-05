@@ -163,7 +163,7 @@ const SIGNAL_RULES: SignalRule[] = [
     category: 'urgency',
     tacticLabel: 'Urgency & Artificial Deadlines',
     patterns: [
-      /\b(immediately|within\s*\d+\s*(?:hours?|hrs?|minutes?|mins?)|today|tonight|last\s*warning|your\s*account\s*will\s*be|final\s*notice|countdown|expires?\s*(?:soon|today)|abhi|turant|jaldi|aaj\s*raat)\b/i,
+      /\b(immediately|urgent(?:ly)?|within\s*\d+\s*(?:hours?|hrs?|minutes?|mins?)|today|tonight|last\s*warning|your\s*account\s*will\s*be|final\s*notice|countdown|expires?\s*(?:soon|today)|explain\s*later|abhi|turant|jaldi|aaj\s*raat)\b/i,
     ],
     weight: 18,
     explanation:
@@ -223,7 +223,7 @@ const SIGNAL_RULES: SignalRule[] = [
     category: 'emotional_relative',
     tacticLabel: 'Family Emergency Manipulation',
     patterns: [
-      /\b(mom\s*it'?s\s*me|papa\s*it'?s\s*me|new\s*number|lost\s*my\s*phone|accident|hospital|icu|urgent\s*money|mummy|papa|bhai|behen|hospital\s*mein|family\s*member\s*is\s*in\s*danger)\b/i,
+      /\b(mom|mum|dad|papa|mummy)\b[^.!?\n]{0,25}\b(it'?s\s*me|this\s*is\s*me)\b|\b(new\s*number|temporary\s*number|lost\s*my\s*phone|dropped\s*my\s*phone|broken\s*phone|accident|hospital|icu|urgent\s*money|urgent\s*bill|bhai|behen|hospital\s*mein|family\s*member\s*is\s*in\s*danger)\b/i,
     ],
     weight: 26,
     explanation:

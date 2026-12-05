@@ -1,15 +1,12 @@
-import { useState } from 'react';
 import {
   OctagonAlert,
   ShieldCheck,
-  Users,
-  Copy,
-  Check,
   ArrowLeft,
   MessageSquareText,
   Info,
 } from 'lucide-react';
 import type { ScamAnalysisResult } from '../types/analysis';
+import { FamilyAlertBox } from './FamilyAlertBox';
 
 interface ScamEscapeModeProps {
   activeResult: ScamAnalysisResult | null;
@@ -32,22 +29,6 @@ export function ScamEscapeMode({
   onBack,
   onCheckMessage,
 }: ScamEscapeModeProps) {
-  const [copied, setCopied] = useState(false);
-
-  const trustedPersonTemplate =
-    activeResult?.escapePlan?.trustedPersonMessageTemplate ||
-    'Hi, someone is pressuring me on a call or message to send money or share personal details. Can you please call me or help me check this before I do anything?';
-
-  const handleCopyTrustedMsg = async () => {
-    try {
-      await navigator.clipboard.writeText(trustedPersonTemplate);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
-
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-10">
       <button
@@ -118,32 +99,8 @@ export function ScamEscapeMode({
         </ol>
       </section>
 
-      {/* Ask Someone You Trust */}
-      <section className="rounded-lg border border-[#E1E6ED] bg-[#EEF4FA] p-5 sm:p-6 space-y-4">
-        <div className="flex items-start gap-3">
-          <Users className="h-5 w-5 text-[#3157A4] shrink-0 mt-0.5 stroke-[1.75]" />
-          <div className="space-y-1">
-            <h2 className="text-base font-bold text-[#202C43]">Ask someone you trust for help</h2>
-            <p className="text-sm text-[#697586]">
-              Scammers try to keep you alone and secret. Copy this message and send it to a family
-              member or friend right now:
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-md border border-[#E1E6ED] bg-[#FFFFFF] p-4 text-sm sm:text-base text-[#202C43]">
-          “{trustedPersonTemplate}”
-        </div>
-
-        <button
-          type="button"
-          onClick={handleCopyTrustedMsg}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#3157A4] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#274685] cursor-pointer"
-        >
-          {copied ? <Check className="h-4 w-4 stroke-[1.75]" /> : <Copy className="h-4 w-4 stroke-[1.75]" />}
-          <span>{copied ? 'Copied! Send to someone you trust' : 'Copy Message for Trusted Person'}</span>
-        </button>
-      </section>
+      {/* Ask Someone You Trust / Immediate Family Alert */}
+      <FamilyAlertBox result={activeResult} urgent />
 
       {/* Honest Scope Disclaimer */}
       <div className="rounded-lg border border-[#E1E6ED] bg-[#FFFFFF] p-4 flex items-start gap-3 text-sm text-[#697586]">

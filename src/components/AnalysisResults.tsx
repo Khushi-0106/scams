@@ -15,6 +15,7 @@ import {
 import type { ScamAnalysisResult } from '../types/analysis';
 import { RiskBadge, getRiskStyle } from './RiskBadge';
 import { ManipulationChainViz } from './ManipulationChainViz';
+import { FamilyAlertBox } from './FamilyAlertBox';
 
 interface AnalysisResultsProps {
   result: ScamAnalysisResult;
@@ -29,25 +30,18 @@ export function AnalysisResults({
 }: AnalysisResultsProps) {
   const [copiedScriptIdx, setCopiedScriptIdx] = useState<number | null>(null);
   const [showTrustedHelper, setShowTrustedHelper] = useState(false);
-  const [copiedTrusted, setCopiedTrusted] = useState(false);
   const [showFullDetails, setShowFullDetails] = useState(false);
   const riskStyle = getRiskStyle(result.overallAssessment.riskLevel);
+  const isHighRisk =
+    result.overallAssessment.riskLevel === 'HIGH RISK' ||
+    result.overallAssessment.riskLevel === 'HIGH' ||
+    result.overallAssessment.riskLevel === 'CRITICAL ACTION RISK';
 
   const handleCopyScript = async (text: string, idx: number) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedScriptIdx(idx);
       setTimeout(() => setCopiedScriptIdx(null), 2000);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
-
-  const handleCopyTrusted = async () => {
-    try {
-      await navigator.clipboard.writeText(result.escapePlan.trustedPersonMessageTemplate);
-      setCopiedTrusted(true);
-      setTimeout(() => setCopiedTrusted(false), 2500);
     } catch {
       // Ignore clipboard failure
     }
@@ -114,6 +108,13 @@ export function AnalysisResults({
             {result.interventionEngine.potentialConsequence}
           </p>
         </section>
+
+        {/* Immediate Family Alert when High Risk or Critical */}
+        {isHighRisk && (
+          <div className="p-5 sm:p-7">
+            <FamilyAlertBox result={result} urgent />
+          </div>
+        )}
 
         {/* C. HOW THEY ARE PRESSURING YOU */}
         <section className="p-5 sm:p-7 space-y-4">
@@ -280,26 +281,7 @@ export function AnalysisResults({
           </div>
 
           {showTrustedHelper && (
-            <div className="rounded-md border border-[#E1E6ED] bg-[#FFFFFF] p-4 space-y-3">
-              <p className="text-sm font-semibold text-[#202C43]">
-                Send this message to a family member or friend you trust:
-              </p>
-              <p className="text-sm text-[#697586]">
-                “{result.escapePlan.trustedPersonMessageTemplate}”
-              </p>
-              <button
-                type="button"
-                onClick={handleCopyTrusted}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#237A50] px-4 py-2 text-sm font-semibold text-[#FFFFFF] cursor-pointer"
-              >
-                {copiedTrusted ? (
-                  <Check className="h-4 w-4 stroke-[1.75]" />
-                ) : (
-                  <Copy className="h-4 w-4 stroke-[1.75]" />
-                )}
-                <span>{copiedTrusted ? 'Copied!' : 'Copy Message for Trusted Person'}</span>
-              </button>
-            </div>
+            <FamilyAlertBox result={result} urgent={isHighRisk} />
           )}
         </section>
       </article>
